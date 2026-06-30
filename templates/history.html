@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>歷史紀錄 - AI 業務助手</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: "Microsoft JhengHei", Arial, sans-serif;
+            background: #f0f2f5;
+            color: #333;
+        }
+        .navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 14px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: white;
+        }
+        .navbar .logo { font-size: 20px; font-weight: bold; }
+        .navbar .logo span { font-size: 13px; font-weight: normal; opacity: 0.8; }
+        .navbar .nav-right { display: flex; align-items: center; gap: 16px; }
+        .navbar .nav-right a { color: white; text-decoration: none; font-size: 14px; opacity: 0.9; }
+        .navbar .nav-right a:hover { opacity: 1; }
+
+        .container {
+            max-width: 900px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+        h1 {
+            color: #333;
+            font-size: 24px;
+            margin-bottom: 20px;
+        }
+
+        /* 搜尋與篩選 */
+        .filter-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+        }
+        .filter-card h2 {
+            color: #667eea;
+            font-size: 16px;
+            margin-bottom: 14px;
+        }
+        .filter-row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            align-items: flex-end;
+        }
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+        }
+        .filter-group label {
+            font-size: 13px;
+            color: #888;
+            margin-bottom: 4px;
+        }
+        .filter-group input {
+            padding: 8px 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        .filter-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        .btn-filter {
+            padding: 8px 20px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        .btn-filter:hover { opacity: 0.9; }
+        .btn-clear {
+            padding: 8px 16px;
+            background: #e0e0e0;
+            color: #555;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        /* 紀錄列表 */
+        .visit-card {
+            background: white;
+            border-radius: 12px;
+            padding: 18px 20px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: transform 0.2s;
+        }
+        .visit-card:hover { transform: translateY(-2px); }
+        .visit-info {
+            flex: 1;
+        }
+        .visit-info .customer {
+            font-size: 17px;
+            font-weight: bold;
+            color: #333;
+        }
+        .visit-info .meta {
+            font-size: 13px;
+            color: #888;
+            margin-top: 4px;
+        }
+        .visit-info .preview {
+            font-size: 14px;
+            color: #666;
+            margin-top: 6px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            max-width: 500px;
+        }
+        .visit-actions {
+            display: flex;
+            gap: 8px;
+        }
+        .btn-view {
+            padding: 6px 14px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 13px;
+            cursor: pointer;
+            text-decoration: none;
+        }
+        .btn-view:hover { opacity: 0.9; }
+        .btn-delete {
+            padding: 6px 14px;
+            background: #e53935;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 13px;
+            cursor: pointer;
+        }
+        .btn-delete:hover { opacity: 0.9; }
+
+        .empty {
+            text-align: center;
+            color: #aaa;
+            padding: 40px;
+            font-size: 16px;
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <div class="logo">AI 業務助手 <span>Sales AI Assistant</span></div>
+        <div class="nav-right">
+            <a href="/">新增紀錄</a>
+            <a href="/logout">登出</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <h1>歷史紀錄</h1>
+
+        <!-- 搜尋與篩選 -->
+        <div class="filter-card">
+            <h2>搜尋與篩選</h2>
+            <form method="GET" action="/history">
+                <div class="filter-row">
+                    <div class="filter-group">
+                        <label>關鍵字</label>
+                        <input type="text" name="search" value="{{ search }}" placeholder="客戶名稱或內容">
+                    </div>
+                    <div class="filter-group">
+                        <label>開始日期</label>
+                        <input type="date" name="date_from" value="{{ date_from }}">
+                    </div>
+                    <div class="filter-group">
+                        <label>結束日期</label>
+                        <input type="date" name="date_to" value="{{ date_to }}">
+                    </div>
+                    <button class="btn-filter" type="submit">搜尋</button>
+                    <a href="/history" class="btn-clear">清除</a>
+                </div>
+            </form>
+        </div>
+
+        <!-- 紀錄列表 -->
+        {% if visits %}
+            {% for visit in visits %}
+            <div class="visit-card">
+                <div class="visit-info">
+                    <div class="customer">{{ visit.customer }}</div>
+                    <div class="meta">拜訪日期：{{ visit.visit_date }} ｜ 建立時間：{{ visit.created_at }}</div>
+                    <div class="preview">{{ visit.content[:80] }}{% if visit.content|length > 80 %}...{% endif %}</div>
+                </div>
+                <div class="visit-actions">
+                    <a href="/visit/{{ visit.id }}" class="btn-view">查看</a>
+                    <form method="POST" action="/delete_visit/{{ visit.id }}" onsubmit="return confirm('確定要刪除這筆紀錄嗎？');">
+                        <button class="btn-delete" type="submit">刪除</button>
+                    </form>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="empty">尚無歷史紀錄，<a href="/" style="color:#667eea;">前往新增</a></div>
+        {% endif %}
+    </div>
+</body>
+</html>
